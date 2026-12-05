@@ -28,10 +28,14 @@ export function ProjectGallery({ images, projectTitle, coverImage }: ProjectGall
   }, [images, coverImage]);
 
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
+  const [imageMeta, setImageMeta] = useState<{ src: string; tall: boolean } | null>(null);
 
   const openLightbox = (index: number) => {
     setActiveIndex(index);
   };
+
+  const activeSrc = activeIndex !== null ? displayImages[activeIndex] : null;
+  const lightboxImageTall = activeSrc !== null && imageMeta?.src === activeSrc && imageMeta.tall;
 
   const closeLightbox = useCallback(() => {
     setActiveIndex(null);
@@ -159,6 +163,7 @@ export function ProjectGallery({ images, projectTitle, coverImage }: ProjectGall
                 width: '100%',
                 height: '100%',
                 objectFit: 'cover',
+                objectPosition: 'top center',
                 display: 'block',
                 transition: 'transform 0.5s cubic-bezier(0.16, 1, 0.3, 1)',
               }}
@@ -331,18 +336,44 @@ export function ProjectGallery({ images, projectTitle, coverImage }: ProjectGall
               justifyContent: 'center',
             }}
           >
-            <img
-              src={displayImages[activeIndex]}
-              alt={`${projectTitle} Fullscreen Screenshot ${activeIndex + 1}`}
+            <div
+              onClick={(e) => e.stopPropagation()}
               style={{
-                maxWidth: '100%',
+                maxWidth: '92vw',
                 maxHeight: '82vh',
-                objectFit: 'contain',
+                overflowY: lightboxImageTall ? 'auto' : 'hidden',
+                overflowX: 'hidden',
+                display: 'flex',
+                alignItems: lightboxImageTall ? 'flex-start' : 'center',
+                justifyContent: 'center',
                 borderRadius: '8px',
-                boxShadow: '0 25px 80px rgba(0, 0, 0, 0.9), 0 0 40px rgba(201, 164, 92, 0.2)',
-                border: '1px solid rgba(201, 164, 92, 0.35)',
+                scrollbarWidth: 'thin',
               }}
-            />
+            >
+              <img
+                src={displayImages[activeIndex]}
+                alt={`${projectTitle} Fullscreen Screenshot ${activeIndex + 1}`}
+                onLoad={(e) => {
+                  const img = e.currentTarget;
+                  if (activeSrc) {
+                    setImageMeta({
+                      src: activeSrc,
+                      tall: img.naturalHeight / img.naturalWidth > 1.2,
+                    });
+                  }
+                }}
+                style={{
+                  maxWidth: '100%',
+                  width: lightboxImageTall ? '100%' : 'auto',
+                  height: 'auto',
+                  maxHeight: lightboxImageTall ? 'none' : '82vh',
+                  objectFit: 'contain',
+                  borderRadius: '8px',
+                  boxShadow: '0 25px 80px rgba(0, 0, 0, 0.9), 0 0 40px rgba(201, 164, 92, 0.2)',
+                  border: '1px solid rgba(201, 164, 92, 0.35)',
+                }}
+              />
+            </div>
 
             {/* Left Nav Button */}
             {displayImages.length > 1 && (
@@ -352,13 +383,14 @@ export function ProjectGallery({ images, projectTitle, coverImage }: ProjectGall
                 aria-label="Previous screenshot"
                 style={{
                   position: 'absolute',
-                  left: '-3.5rem',
+                  left: '0.75rem',
                   top: '50%',
                   transform: 'translateY(-50%)',
+                  zIndex: 5,
                   width: '46px',
                   height: '46px',
                   borderRadius: '50%',
-                  background: 'rgba(17, 17, 22, 0.85)',
+                  background: 'rgba(17, 17, 22, 0.92)',
                   border: '1px solid rgba(201, 164, 92, 0.4)',
                   color: 'var(--color-gold-light)',
                   display: 'flex',
@@ -380,13 +412,14 @@ export function ProjectGallery({ images, projectTitle, coverImage }: ProjectGall
                 aria-label="Next screenshot"
                 style={{
                   position: 'absolute',
-                  right: '-3.5rem',
+                  right: '0.75rem',
                   top: '50%',
                   transform: 'translateY(-50%)',
+                  zIndex: 5,
                   width: '46px',
                   height: '46px',
                   borderRadius: '50%',
-                  background: 'rgba(17, 17, 22, 0.85)',
+                  background: 'rgba(17, 17, 22, 0.92)',
                   border: '1px solid rgba(201, 164, 92, 0.4)',
                   color: 'var(--color-gold-light)',
                   display: 'flex',
@@ -422,6 +455,7 @@ export function ProjectGallery({ images, projectTitle, coverImage }: ProjectGall
             <span style={{ color: 'var(--color-gold-light)' }}>Keyboard shortcuts:</span>
             <span>ESC: Close</span>
             <span>← / →: Navigate</span>
+            {lightboxImageTall && <span>Scroll: Full Page</span>}
           </div>
         </div>
       )}
