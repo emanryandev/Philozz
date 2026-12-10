@@ -20,7 +20,7 @@ export const BRAND_INFO = {
   linkedin: 'https://linkedin.com/in/felopter-alexandir',
   facebook: 'https://www.facebook.com/profile.php?id=61594098597146',
   cvAvailable: true,
-  cvUrl: '/images/felopater-cv.pdf',
+  cvUrl: '/images/Philopater_Nabil_Backend_Software_Engineer_CV.pdf',
   experienceYears: '3+',
   projectsCount: '20+',
   curiosity: '∞',
@@ -32,7 +32,7 @@ export const PHOTO_ASSETS = {
   portraitThinking: '/images/felopater-portrait-thinking.jpg',
   portraitSitting: '/images/felopater-portrait-sitting.jpg',
   workspaceStudio: '/images/studio-workspace-backdrop.jpg',
-  cvPdf: '/images/felopater-cv.pdf',
+  cvPdf: '/images/Philopater_Nabil_Backend_Software_Engineer_CV.pdf',
 };
 
 export const STACK_DETAILS = {

@@ -734,8 +734,8 @@ export function SettingsStudioView({
             label="Resume / CV Document Path"
             value={config.cvUrl}
             onChange={(val) => updateField('cvUrl', val)}
-            placeholder="/images/felopater-cv.pdf"
-            description="Must be a valid relative asset path (e.g. /images/felopater-cv.pdf) or secure HTTPS document URL."
+            placeholder="/images/Philopater_Nabil_Backend_Software_Engineer_CV.pdf"
+            description="Must be a valid relative asset path (e.g. /images/Philopater_Nabil_Backend_Software_Engineer_CV.pdf) or secure HTTPS document URL."
             folder="brand"
             mimePrefix="application/pdf"
           />

@@ -1090,7 +1090,7 @@ export function SectionsStudioView({
               <input
                 type="text"
                 className="admin-form-input"
-                value={config.contact.secondaryCtaHref || brand.cvUrl || '/images/felopater-cv.pdf'}
+                value={config.contact.secondaryCtaHref || brand.cvUrl || '/images/Philopater_Nabil_Backend_Software_Engineer_CV.pdf'}
                 onChange={(e) => updateContact('secondaryCtaHref', e.target.value)}
               />
             </div>
