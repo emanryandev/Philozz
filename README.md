@@ -6,6 +6,12 @@ Built with **Next.js App Router**, **TypeScript**, **React Three Fiber**, **Thre
 
 ---
 
+> This repository is a fork of [figo05-ai/Philozz](https://github.com/figo05-ai/Philozz). Credit for the original work belongs to its authors.
+
+## Architecture
+
+![Philozz architecture](docs/diagrams/philozz_architecture.png)
+
 ## 1. Quick Start
 
 ### Installation
