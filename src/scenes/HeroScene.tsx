@@ -415,7 +415,7 @@ export function HeroScene({ config, brand, aboutConfig }: HeroSceneProps = {}) {
     let targetY = 0;
     let currentX = 0;
     let currentY = 0;
-    let rAFId: number;
+    let rAFId: number | null = null;
 
     const handleMouseMove = (e: MouseEvent) => {
       const { innerWidth, innerHeight } = window;
@@ -424,23 +424,40 @@ export function HeroScene({ config, brand, aboutConfig }: HeroSceneProps = {}) {
     };
 
     const loop = () => {
-      // Pause transform updates when user is scrolled well past Hero
-      if (window.scrollY < window.innerHeight * 1.5) {
-        currentX += (targetX - currentX) * 0.05;
-        currentY += (targetY - currentY) * 0.05;
-        if (bgInnerRef.current) {
-          bgInnerRef.current.style.transform = `translate3d(${(currentX * 6).toFixed(2)}px, ${(currentY * 4).toFixed(2)}px, 0)`;
-        }
+      currentX += (targetX - currentX) * 0.05;
+      currentY += (targetY - currentY) * 0.05;
+      if (bgInnerRef.current) {
+        bgInnerRef.current.style.transform = `translate3d(${(currentX * 6).toFixed(2)}px, ${(currentY * 4).toFixed(2)}px, 0)`;
       }
       rAFId = requestAnimationFrame(loop);
     };
 
+    const startLoop = () => {
+      if (rAFId === null) rAFId = requestAnimationFrame(loop);
+    };
+    const stopLoop = () => {
+      if (rAFId !== null) {
+        cancelAnimationFrame(rAFId);
+        rAFId = null;
+      }
+    };
+
+    // Only run the parallax loop while the hero is actually on screen.
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) startLoop();
+        else stopLoop();
+      },
+      { rootMargin: '20% 0px' }
+    );
+    if (heroRef.current) observer.observe(heroRef.current);
+
     window.addEventListener('mousemove', handleMouseMove, { passive: true });
-    rAFId = requestAnimationFrame(loop);
 
     return () => {
       window.removeEventListener('mousemove', handleMouseMove);
-      cancelAnimationFrame(rAFId);
+      observer.disconnect();
+      stopLoop();
     };
   }, [prefersReducedMotion]);
 
@@ -467,7 +484,7 @@ export function HeroScene({ config, brand, aboutConfig }: HeroSceneProps = {}) {
           <div ref={bgInnerRef} className="hero-cinematic-bg-inner">
             <Image
               src={heroImageUrl}
-              alt={`${brand?.developerName || 'Felopater Nabil'} — Full-Stack Software Engineer seated at executive desk`}
+              alt={`${brand?.developerName || 'Philopater Nabil'} — Full-Stack Software Engineer seated at executive desk`}
               fill
               priority
               fetchPriority="high"
@@ -558,7 +575,7 @@ export function HeroScene({ config, brand, aboutConfig }: HeroSceneProps = {}) {
               <div ref={mobileFrameRef} className="hero-mobile-visual-frame" aria-hidden="true">
                 <Image
                   src={heroImageUrl}
-                  alt={`${brand?.developerName || 'Felopater Nabil'} seated at executive desk with laptop`}
+                  alt={`${brand?.developerName || 'Philopater Nabil'} seated at executive desk with laptop`}
                   fill
                   priority
                   fetchPriority="high"
@@ -588,7 +605,7 @@ export function HeroScene({ config, brand, aboutConfig }: HeroSceneProps = {}) {
                 <a
                   href={secondaryCtaHref}
                   className="btn-outline-gold hero-btn-secondary"
-                  aria-label={`${secondaryCtaLabel} — Contact ${brand?.developerName || 'Felopater Nabil'}`}
+                  aria-label={`${secondaryCtaLabel} — Contact ${brand?.developerName || 'Philopater Nabil'}`}
                 >
                   <MessageSquare size={16} style={{ color: 'var(--color-gold-light)' }} />
                   <span>{secondaryCtaLabel}</span>

@@ -4,26 +4,23 @@ import { EngineeringAtlasView } from '@/components/EngineeringAtlasView';
 import {
   getCachedBrandInfo,
   getCachedExpertiseAreas,
-  getCachedPublishedArticles,
   getCachedPublishedProjects,
   getCachedSeoConfig,
   getCachedTechnologies,
 } from '@/cms/cache/requestCache';
 import { SITE_CONFIG, getBreadcrumbJsonLd } from '@/lib/seoData';
-import { NOTES } from '@/data/portfolioData';
-import { NoteItem } from '@/types';
-import { ArticleEntity } from '@/cms/models/article';
+import { ensureIdentityInTitle } from '@/lib/identity';
 
 export async function generateMetadata(): Promise<Metadata> {
   const seoConfig = await getCachedSeoConfig();
 
-  const title = 'Engineering Atlas — Knowledge Architecture';
+  const title = ensureIdentityInTitle('Engineering Atlas & Knowledge Architecture');
   const description =
-    'A living map of the technologies I use, the systems I build, and the knowledge I continue to explore. Curated technical capabilities, disciplines, and architectural topologies.';
+    'Philopater Nabil (PHILOZZ) — a living map of the technologies, systems, capabilities, disciplines, and architectural topologies behind his backend-focused Full-Stack engineering work.';
   const ogImage = seoConfig.defaultOgImage || '/images/philozz-og-1200x630.jpg';
 
   return {
-    title,
+    title: { absolute: title },
     description,
     alternates: {
       canonical: '/skills',
@@ -40,7 +37,7 @@ export async function generateMetadata(): Promise<Metadata> {
           url: ogImage,
           width: 1200,
           height: 630,
-          alt: `${title} // ${SITE_CONFIG.name}`,
+          alt: title,
         },
       ],
     },
@@ -81,29 +78,6 @@ export default async function SkillsAtlasPage() {
     getCachedBrandInfo(),
   ]);
 
-  // Published articles / notes for connected learning
-  let articles: NoteItem[] = [];
-  try {
-    const publishedArticles = await getCachedPublishedArticles();
-    articles = publishedArticles.map((a: ArticleEntity) => ({
-      slug: a.slug,
-      title: a.title,
-      category: a.category,
-      archiveCategory: a.archiveCategory || 'backend',
-      readTime: a.readTime || '5 min read',
-      date: a.date || 'Apr 2026',
-      featured: a.featured,
-      tags: a.tags || [],
-      abstract: a.abstract || '',
-      sections: a.sections || [],
-    }));
-  } catch {
-    articles = NOTES;
-  }
-
-  // Ensure fallback to portfolioData NOTES if none in repository
-  const combinedNotes = articles.length > 0 ? articles : NOTES;
-
   // JSON-LD structured data for indexability
   const breadcrumbJsonLd = getBreadcrumbJsonLd([
     { name: 'Home', url: SITE_CONFIG.url },
@@ -122,9 +96,8 @@ export default async function SkillsAtlasPage() {
           technologies={technologies}
           disciplines={disciplines}
           projects={publishedProjects}
-          notes={combinedNotes}
           brandName={brand?.name || 'PHILOZZ'}
-          developerName={brand?.developerName || 'Felopater Nabil'}
+          developerName={brand?.developerName || 'Philopater Nabil'}
         />
       </Suspense>
     </>

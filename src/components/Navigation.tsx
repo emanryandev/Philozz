@@ -83,7 +83,6 @@ export function Navigation({ brand }: NavigationProps = {}) {
     { label: 'About', href: '#about' },
     { label: 'Skills', href: '#skills' },
     { label: 'Projects', href: '#projects' },
-    { label: 'Blog', href: '#blog' },
     { label: 'Contact', href: '#contact' },
   ];
 
@@ -133,7 +132,7 @@ export function Navigation({ brand }: NavigationProps = {}) {
               target="_blank"
               rel="noopener noreferrer"
               className="nav-resume-btn"
-              aria-label={`Download ${brand?.developerName || 'Felopater Nabil'} Resume`}
+              aria-label={`Download ${brand?.developerName || 'Philopater Nabil'} Resume`}
             >
               <span>Resume</span>
               <Download size={15} />

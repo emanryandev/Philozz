@@ -6,7 +6,6 @@ import { Navigation } from '@/components/Navigation';
 import { HeroScene } from '@/scenes/HeroScene';
 import { ArchitectureScene } from '@/scenes/ArchitectureScene';
 import { ProjectsScene } from '@/scenes/ProjectsScene';
-import { NotesScene } from '@/scenes/NotesScene';
 import { FinaleScene } from '@/scenes/FinaleScene';
 import { FallbackView } from '@/components/FallbackView';
 import { GoldenGatewayV3 } from '@/components/GoldenGatewayV3';
@@ -20,7 +19,6 @@ import {
 } from '@/cms/models/technology';
 
 import { ProjectEntity } from '@/cms/models/project';
-import { ArticleEntity } from '@/cms/models/article';
 
 // Dynamically import Three.js Canvas to split WebGL from initial critical bundle
 const PortfolioCanvas = dynamic(
@@ -35,7 +33,6 @@ export interface HomePageClientProps {
   orbitSlots?: OrbitSlotsTuple;
   expertiseAreas?: ExpertiseAreaEntity[];
   featuredProjects?: ProjectEntity[];
-  featuredArticles?: ArticleEntity[];
 }
 
 export function HomePageClient({
@@ -45,7 +42,6 @@ export function HomePageClient({
   orbitSlots,
   expertiseAreas,
   featuredProjects,
-  featuredArticles,
 }: HomePageClientProps = {}) {
   const isMounted = useSyncExternalStore(
     () => () => {},
@@ -110,7 +106,6 @@ export function HomePageClient({
           expertiseAreas={expertiseAreas}
         />
         <ProjectsScene featuredProjects={featuredProjects} />
-        <NotesScene featuredArticles={featuredArticles} />
       </main>
 
       {/* Top-Level Contentinfo Landmark Footer */}
