@@ -4,16 +4,12 @@ import { EngineeringAtlasView } from '@/components/EngineeringAtlasView';
 import {
   getCachedBrandInfo,
   getCachedExpertiseAreas,
-  getCachedPublishedArticles,
   getCachedPublishedProjects,
   getCachedSeoConfig,
   getCachedTechnologies,
 } from '@/cms/cache/requestCache';
 import { SITE_CONFIG, getBreadcrumbJsonLd } from '@/lib/seoData';
 import { ensureIdentityInTitle } from '@/lib/identity';
-import { NOTES } from '@/data/portfolioData';
-import { NoteItem } from '@/types';
-import { ArticleEntity } from '@/cms/models/article';
 
 export async function generateMetadata(): Promise<Metadata> {
   const seoConfig = await getCachedSeoConfig();
@@ -82,29 +78,6 @@ export default async function SkillsAtlasPage() {
     getCachedBrandInfo(),
   ]);
 
-  // Published articles / notes for connected learning
-  let articles: NoteItem[] = [];
-  try {
-    const publishedArticles = await getCachedPublishedArticles();
-    articles = publishedArticles.map((a: ArticleEntity) => ({
-      slug: a.slug,
-      title: a.title,
-      category: a.category,
-      archiveCategory: a.archiveCategory || 'backend',
-      readTime: a.readTime || '5 min read',
-      date: a.date || 'Apr 2026',
-      featured: a.featured,
-      tags: a.tags || [],
-      abstract: a.abstract || '',
-      sections: a.sections || [],
-    }));
-  } catch {
-    articles = NOTES;
-  }
-
-  // Ensure fallback to portfolioData NOTES if none in repository
-  const combinedNotes = articles.length > 0 ? articles : NOTES;
-
   // JSON-LD structured data for indexability
   const breadcrumbJsonLd = getBreadcrumbJsonLd([
     { name: 'Home', url: SITE_CONFIG.url },
@@ -123,7 +96,6 @@ export default async function SkillsAtlasPage() {
           technologies={technologies}
           disciplines={disciplines}
           projects={publishedProjects}
-          notes={combinedNotes}
           brandName={brand?.name || 'PHILOZZ'}
           developerName={brand?.developerName || 'Philopater Nabil'}
         />

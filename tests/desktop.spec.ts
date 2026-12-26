@@ -108,9 +108,16 @@ test('homepage exposes canonical person identity and ProfilePage schema', async 
   const profilePage = entities.find((entity) => entity['@type'] === 'ProfilePage');
   expect(profilePage?.mainEntity?.['@id']).toBe('https://www.philozz.com/#person');
 
-  for (const route of ['/projects', '/blog', '/skills']) {
+  for (const route of ['/projects', '/skills']) {
     const routeHtml = await (await request.get(route)).text();
     expect(routeHtml).toMatch(/<title>Philopater Nabil \(PHILOZZ\) —/);
+  }
+
+  // Retired blog routes should permanently redirect instead of 404.
+  for (const route of ['/blog', '/notes/designing-scalable-systems']) {
+    const response = await request.get(route, { maxRedirects: 0 });
+    expect([301, 302, 307, 308]).toContain(response.status());
+    expect(response.headers()['location']).toBe('/');
   }
 });
 

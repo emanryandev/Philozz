@@ -5,7 +5,6 @@ import {
   getCachedExpertiseAreas,
   getCachedHomepageConfig,
   getCachedOrbitSlots,
-  getCachedPublishedArticles,
   getCachedPublishedProjects,
   getCachedSeoConfig,
   getCachedTechnologies,
@@ -68,7 +67,6 @@ export default async function HomePage() {
     orbitSlots,
     expertiseAreas,
     publishedProjects,
-    publishedArticles,
   ] = await Promise.all([
     getCachedHomepageConfig(),
     getCachedBrandInfo(),
@@ -77,7 +75,6 @@ export default async function HomePage() {
     getCachedOrbitSlots(),
     getCachedExpertiseAreas(),
     getCachedPublishedProjects(),
-    getCachedPublishedArticles(),
   ]);
 
   const profilePageJsonLd = getProfilePageJsonLd(brandInfo, seoConfig);
@@ -88,11 +85,6 @@ export default async function HomePage() {
     .filter((p) => p.featured)
     .sort((a, b) => (a.featuredOrder || 0) - (b.featuredOrder || 0));
   const featuredProjects = explicitFeatured.length === 3 ? explicitFeatured : publishedProjects.slice(0, 3);
-
-  // Featured homepage articles: prefer explicitly marked featured articles,
-  // falling back to published articles ordered by displayOrder.
-  const explicitFeaturedNotes = publishedArticles.filter((a) => a.featured);
-  const featuredArticles = explicitFeaturedNotes.length > 0 ? explicitFeaturedNotes : publishedArticles.slice(0, 4);
 
   return (
     <>
@@ -107,7 +99,6 @@ export default async function HomePage() {
         orbitSlots={orbitSlots}
         expertiseAreas={expertiseAreas}
         featuredProjects={featuredProjects}
-        featuredArticles={featuredArticles}
       />
     </>
   );

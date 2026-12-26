@@ -11,15 +11,12 @@ import {
   CheckCircle2,
   ChevronRight,
 } from 'lucide-react';
-import { siteContentRepository, projectRepository, articleRepository } from '@/cms/repositories';
+import { siteContentRepository, projectRepository } from '@/cms/repositories';
 import { TechnologyEntity, ExpertiseAreaEntity } from '@/cms/models/technology';
 import { ProjectEntity } from '@/cms/models/project';
-import { ArticleEntity } from '@/cms/models/article';
-import { NoteItem } from '@/types';
 import { TechLogo } from '@/components/TechLogos';
 import { ARCHITECTURAL_EDGES } from '@/cms/models/knowledgeGraph';
 import { SITE_CONFIG, getBreadcrumbJsonLd } from '@/lib/seoData';
-import { NOTES } from '@/data/portfolioData';
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -120,29 +117,6 @@ export default async function TechnologyDetailPage({ params }: Props) {
   const currentIndex = technologies.findIndex((t: TechnologyEntity) => t.id === tech.id);
   const prevTech = currentIndex > 0 ? technologies[currentIndex - 1] : null;
   const nextTech = currentIndex < technologies.length - 1 ? technologies[currentIndex + 1] : null;
-
-  // Connected engineering notes / articles
-  let articles: (ArticleEntity | NoteItem)[] = [];
-  try {
-    const publishedArticles = await articleRepository.getAll({ status: 'published' });
-    articles = publishedArticles;
-  } catch {
-    articles = NOTES;
-  }
-
-  const relatedNotes = (articles.length > 0 ? articles : NOTES).filter((n: ArticleEntity | NoteItem) => {
-    if (tech.associatedArticleSlugs?.includes(n.slug)) return true;
-    if (
-      n.tags?.some(
-        (tag: string) =>
-          tag.toLowerCase().includes(tech.name.toLowerCase()) ||
-          tech.name.toLowerCase().includes(tag.toLowerCase())
-      )
-    ) {
-      return true;
-    }
-    return false;
-  });
 
   const status = tech.learningStatus || 'actively_using';
   const statusLabel =
@@ -416,53 +390,6 @@ export default async function TechnologyDetailPage({ params }: Props) {
                       `Tracking upcoming release notes, performance profiling benchmarks, and community RFC proposals for ${tech.name}.`}
                   </p>
                 </div>
-
-                {/* Connected Articles */}
-                {relatedNotes.length > 0 && (
-                  <div style={{ marginTop: '1.5rem', paddingTop: '1.25rem', borderTop: '1px solid rgba(255,255,255,0.06)' }}>
-                    <div
-                      style={{
-                        fontFamily: 'var(--font-mono)',
-                        fontSize: '0.75rem',
-                        textTransform: 'uppercase',
-                        color: 'var(--color-text-dim)',
-                        letterSpacing: '0.08em',
-                        marginBottom: '0.75rem',
-                      }}
-                    >
-                      Associated Technical Journal Notes
-                    </div>
-
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-                      {relatedNotes.map((note) => (
-                        <Link
-                          key={note.slug}
-                          href={`/notes/${note.slug}`}
-                          style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'space-between',
-                            padding: '0.85rem 1rem',
-                            background: 'rgba(255,255,255,0.02)',
-                            border: '1px solid rgba(201,164,92,0.18)',
-                            borderRadius: '6px',
-                            textDecoration: 'none',
-                          }}
-                        >
-                          <div>
-                            <div style={{ fontFamily: 'var(--font-serif)', fontSize: '1.05rem', color: 'var(--color-ivory)', marginBottom: '0.2rem' }}>
-                              {note.title}
-                            </div>
-                            <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.75rem', color: 'var(--color-gold)' }}>
-                              {note.category} {'//'} {note.readTime}
-                            </div>
-                          </div>
-                          <ArrowRight size={14} style={{ color: 'var(--color-gold-light)' }} />
-                        </Link>
-                      ))}
-                    </div>
-                  </div>
-                )}
               </section>
             </div>
 

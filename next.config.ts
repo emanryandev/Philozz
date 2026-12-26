@@ -5,6 +5,16 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,
+  async redirects() {
+    // The Engineering Journal / Blog section has been retired.
+    // Keep old indexed URLs pointing at the homepage instead of 404s.
+    return [
+      { source: '/blog', destination: '/', permanent: true },
+      { source: '/blog/:path*', destination: '/', permanent: true },
+      { source: '/notes', destination: '/', permanent: true },
+      { source: '/notes/:path*', destination: '/', permanent: true },
+    ];
+  },
   async headers() {
     return [
       {

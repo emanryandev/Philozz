@@ -10,7 +10,7 @@ export const PERSON_IDENTITY = {
   jobTitle: 'Full-Stack Software Engineer',
   title: 'Philopater Nabil (PHILOZZ) — Full-Stack Software Engineer',
   description:
-    'Official portfolio and engineering journal of Philopater Nabil (also known as Felopater Nabil / PHILOZZ), a Backend-focused Full-Stack Software Engineer specializing in Laravel, PHP, system architecture, database optimization, and high-concurrency queue topologies. مهندس برمجيات متكامل — فيلوبتير نبيل.',
+    'Official portfolio of Philopater Nabil (also known as Felopater Nabil / PHILOZZ), a Backend-focused Full-Stack Software Engineer specializing in Laravel, PHP, system architecture, database optimization, and high-concurrency queue topologies. مهندس برمجيات متكامل — فيلوبتير نبيل.',
   alternateNames: [
     'Felopater Nabil',
     'Philopater Nabil (Philo)',
@@ -95,10 +95,19 @@ export function getIdentityDescription(configuredDescription?: string): string {
   const description = configuredDescription?.trim();
   if (!description) return PERSON_IDENTITY.description;
 
+  // Preserve the canonical bilingual description, including its explicit
+  // "also known as Felopater Nabil" alternate spelling.
+  if (
+    description === PERSON_IDENTITY.description ||
+    description.includes('also known as Felopater Nabil / PHILOZZ')
+  ) {
+    return description;
+  }
+
   const normalized = normalizeIdentityText(description);
   if (/\bphilopater\b/i.test(normalized)) {
-    // Upgrade the old generic homepage description with the alternate-name line.
-    if (/portfolio and engineering journal of philopater/i.test(normalized)) {
+    // Upgrade legacy descriptions into the canonical bilingual identity copy.
+    if (/portfolio (?:and engineering journal )?of philopater/i.test(normalized)) {
       return PERSON_IDENTITY.description;
     }
     return normalized;

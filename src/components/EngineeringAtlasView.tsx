@@ -22,7 +22,7 @@ import {
   ExternalLink,
 } from 'lucide-react';
 import { TechnologyEntity, ExpertiseAreaEntity } from '@/cms/models/technology';
-import { ProjectItem, NoteItem } from '@/types';
+import { ProjectItem } from '@/types';
 import { getTechLogo } from '@/components/TechLogos';
 import { ConnectedKnowledgeGraph } from '@/components/ConnectedKnowledgeGraph';
 
@@ -47,7 +47,6 @@ export interface EngineeringAtlasViewProps {
   technologies: TechnologyEntity[];
   disciplines: ExpertiseAreaEntity[];
   projects: ProjectItem[];
-  notes: NoteItem[];
   brandName?: string;
   developerName?: string;
 }
@@ -56,7 +55,6 @@ export function EngineeringAtlasView({
   technologies,
   disciplines,
   projects,
-  notes,
   brandName = 'PHILOZZ',
   developerName = 'Philopater Nabil',
 }: EngineeringAtlasViewProps) {
@@ -789,60 +787,6 @@ export function EngineeringAtlasView({
               </div>
             </div>
 
-            {/* Connected Engineering Journal Notes */}
-            {notes && notes.length > 0 && (
-              <div>
-                <h3
-                  style={{
-                    fontFamily: 'var(--font-serif)',
-                    fontSize: '1.5rem',
-                    color: 'var(--color-ivory)',
-                    marginBottom: '1.25rem',
-                  }}
-                >
-                  Documented In Engineering Notes
-                </h3>
-
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: '1.25rem' }}>
-                  {notes.slice(0, 3).map((note) => (
-                    <article
-                      key={note.slug}
-                      style={{
-                        background: 'var(--color-charcoal-card)',
-                        border: '1px solid rgba(201, 164, 92, 0.18)',
-                        borderRadius: '8px',
-                        padding: '1.5rem',
-                        display: 'flex',
-                        flexDirection: 'column',
-                        justifyContent: 'space-between',
-                      }}
-                    >
-                      <div>
-                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
-                          <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.6875rem', color: 'var(--color-gold)', textTransform: 'uppercase' }}>
-                            {note.category}
-                          </span>
-                          <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.6875rem', color: 'var(--color-text-dim)' }}>
-                            {note.readTime}
-                          </span>
-                        </div>
-                        <h4 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.15rem', color: 'var(--color-ivory)', marginBottom: '0.5rem' }}>
-                          {note.title}
-                        </h4>
-                        <p style={{ fontSize: '0.85rem', color: 'var(--color-ivory-muted)', lineHeight: 1.5, marginBottom: '1rem' }}>
-                          {note.abstract}
-                        </p>
-                      </div>
-
-                      <Link href={`/notes/${note.slug}`} className="atlas-tech-cta-btn">
-                        <span>Read Technical Note</span>
-                        <ArrowRight size={13} />
-                      </Link>
-                    </article>
-                  ))}
-                </div>
-              </div>
-            )}
           </div>
         </section>
       </main>
@@ -872,10 +816,6 @@ export function EngineeringAtlasView({
           <div style={{ display: 'flex', alignItems: 'center', gap: '1.5rem' }}>
             <Link href="/projects" className="atlas-tech-cta-btn">
               <span>View Projects Archive</span>
-              <ArrowRight size={14} />
-            </Link>
-            <Link href="/blog" className="atlas-tech-cta-btn">
-              <span>Engineering Journal</span>
               <ArrowRight size={14} />
             </Link>
           </div>

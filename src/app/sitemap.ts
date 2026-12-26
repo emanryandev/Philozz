@@ -1,5 +1,5 @@
 import type { MetadataRoute } from 'next';
-import { getPublishedProjects, getPublishedNotes, SITE_CONFIG, parseIsoDate } from '@/lib/seoData';
+import { getPublishedProjects, SITE_CONFIG } from '@/lib/seoData';
 import { siteContentRepository } from '@/cms/repositories';
 
 /**
@@ -9,9 +9,8 @@ import { siteContentRepository } from '@/cms/repositories';
  * Prevents URL duplicates and uses meaningful content timestamps.
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [projects, notes, seoConfig, technologies] = await Promise.all([
+  const [projects, seoConfig, technologies] = await Promise.all([
     getPublishedProjects(),
-    getPublishedNotes(),
     siteContentRepository.getSeoConfig(),
     siteContentRepository.getTechnologies(),
   ]);
@@ -19,7 +18,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const contentTimestamps = [
     seoConfig.updatedAt,
     ...projects.map((p) => p.updatedAt || p.createdAt),
-    ...notes.map((n) => n.updatedAt || n.publishedAt || parseIsoDate(n.date)),
   ]
     .map((value) => (value ? Date.parse(value) : Number.NaN))
     .filter(Number.isFinite);
@@ -51,12 +49,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: 'weekly',
       priority: 0.9,
     },
-    {
-      url: `${SITE_CONFIG.url}/blog`,
-      lastModified: siteLastModified,
-      changeFrequency: 'weekly',
-      priority: 0.9,
-    },
   ];
 
   for (const route of staticRoutes) {
@@ -78,22 +70,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     });
   }
 
-  // 3. Published Engineering Notes (strictly exclude drafts / trashed items)
-  const publishedNotes = notes.filter((n) => n.status === 'published' && !n.isDeleted);
-  for (const n of publishedNotes) {
-    const noteUrl = `${SITE_CONFIG.url}/notes/${n.slug}`;
-    const isoDate = n.updatedAt || n.publishedAt || parseIsoDate(n.date);
-    const lastModified = isoDate ? new Date(isoDate) : siteLastModified;
-
-    urlMap.set(noteUrl, {
-      url: noteUrl,
-      lastModified,
-      changeFrequency: 'monthly',
-      priority: 0.8,
-    });
-  }
-
-  // 4. Published Skills / Technologies (strictly exclude drafts / archived)
+  // 3. Published Skills / Technologies (strictly exclude drafts / archived)
   const publishedTechs = technologies.filter((t) => t.status === 'published');
   for (const t of publishedTechs) {
     const techUrl = `${SITE_CONFIG.url}/skills/${t.id}`;
