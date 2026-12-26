@@ -10,7 +10,7 @@ Built with **Next.js App Router**, **TypeScript**, **React Three Fiber**, **Thre
 
 ## Architecture
 
-![Philozz architecture](docs/diagrams/philozz_architecture.png)
+<p align="center"><img src="docs/diagrams/philozz_architecture.png" alt="Philozz architecture" width="840"></p>
 
 ## 1. Quick Start
 
